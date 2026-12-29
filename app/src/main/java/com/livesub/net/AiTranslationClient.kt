@@ -164,7 +164,8 @@ class AiTranslationClient(
                 modelName = model,
                 currentText = originalText,
                 previousOriginal = previousOriginal,
-                previousTranslated = previousTranslated
+                previousTranslated = previousTranslated,
+                disableThinking = true
             )
             ApiProvider.OPENAI, ApiProvider.CUSTOM -> {
                 val base = cleanUrl(baseUrl)
@@ -285,7 +286,8 @@ class AiTranslationClient(
         modelName: String,
         currentText: String,
         previousOriginal: String?,
-        previousTranslated: String?
+        previousTranslated: String?,
+        disableThinking: Boolean = false
     ): Result<String> {
         val userContent = buildContextPrompt(currentText, previousOriginal, previousTranslated)
         val messagesArray = JSONArray().apply {
@@ -305,6 +307,11 @@ class AiTranslationClient(
             put("max_tokens", 256)
             put("stream", false)
             put("messages", messagesArray)
+            // DeepSeek 默认开启深度思考（effort=high），实时字幕每句都会等推理、还容易被 max_tokens 截断；
+            // 这里显式关闭思考模式。其它 OpenAI 兼容服务不认识该字段，故仅在 DeepSeek 通道下发。
+            if (disableThinking) {
+                put("thinking", JSONObject().apply { put("type", "disabled") })
+            }
         }
 
         val request = Request.Builder()

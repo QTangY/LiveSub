@@ -49,13 +49,15 @@ class PreferencesHelper(context: Context) {
     }
 
     fun getModel(provider: ApiProvider): String {
-        val scoped = prefs.getString("${KEY_MODEL}_${provider.name}", null)
-        if (!scoped.isNullOrBlank()) return scoped
-        if (provider == ApiProvider.DEEPSEEK) {
-            val legacy = prefs.getString(KEY_MODEL, null)
-            if (!legacy.isNullOrBlank()) return legacy
+        var model = prefs.getString("${KEY_MODEL}_${provider.name}", null)
+        if (model.isNullOrBlank() && provider == ApiProvider.DEEPSEEK) {
+            model = prefs.getString(KEY_MODEL, null)
         }
-        return provider.defaultModel
+        // 旧版默认的 deepseek-chat 已不在官方模型列表中，自动迁移到当前默认模型
+        if (provider == ApiProvider.DEEPSEEK && (model.isNullOrBlank() || model.trim() == "deepseek-chat")) {
+            return ApiProvider.DEEPSEEK.defaultModel
+        }
+        return if (!model.isNullOrBlank()) model else provider.defaultModel
     }
 
     fun setModel(provider: ApiProvider, value: String) {

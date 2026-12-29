@@ -23,7 +23,7 @@ enum class ApiProvider(
         shortName = "DeepSeek",
         shortNameEn = "DeepSeek",
         defaultBaseUrl = "https://api.deepseek.com",
-        defaultModel = "deepseek-chat",
+        defaultModel = "deepseek-flash",
         description = "单 Key 完成语音识别 + 翻译（官方直连，性价比极高）",
         descriptionEn = "Single API key for both ASR & Chat translation"
     ),
