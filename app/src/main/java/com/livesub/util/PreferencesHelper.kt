@@ -96,15 +96,28 @@ class PreferencesHelper(context: Context) {
         get() {
             val saved = prefs.getString(KEY_PROMPT, null)
             return if (saved.isNullOrBlank()) {
-                TargetLanguage.defaultPromptFor(targetLanguage)
+                TranslationSkill.GENERAL.buildPrompt(targetLanguage)
             } else {
                 saved
             }
         }
         set(value) = prefs.edit().putString(KEY_PROMPT, value.trim()).apply()
 
+    var translationSkill: TranslationSkill
+        get() = TranslationSkill.fromId(prefs.getString(KEY_TRANSLATION_SKILL, null))
+        set(value) {
+            prefs.edit().putString(KEY_TRANSLATION_SKILL, value.id).apply()
+        }
+
+    /** 选中某个翻译技能，并按当前目标语言生成对应的 System Prompt。 */
+    fun applyTranslationSkill(skill: TranslationSkill) {
+        translationSkill = skill
+        prefs.edit().putString(KEY_PROMPT, skill.buildPrompt(targetLanguage)).apply()
+    }
+
     fun resetPromptToTargetDefault() {
-        prefs.edit().remove(KEY_PROMPT).apply()
+        // 目标语言变化后，按当前选中的翻译技能重新生成提示词
+        prefs.edit().putString(KEY_PROMPT, translationSkill.buildPrompt(targetLanguage)).apply()
     }
 
     var useMic: Boolean
@@ -164,6 +177,7 @@ class PreferencesHelper(context: Context) {
         private const val KEY_BASE_URL = "base_url"
         private const val KEY_MODEL = "model"
         private const val KEY_PROMPT = "prompt"
+        private const val KEY_TRANSLATION_SKILL = "translation_skill"
         private const val KEY_USE_MIC = "use_mic"
         private const val KEY_BILINGUAL = "bilingual"
         private const val KEY_FONT_SIZE = "font_size"

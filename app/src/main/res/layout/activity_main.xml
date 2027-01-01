@@ -335,6 +335,84 @@
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
 
+                <!-- 翻译技能（云端 / 混合润色模式生效） -->
+                <TextView
+                    android:id="@+id/tvSkillTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="翻译技能"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:scrollbars="none">
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupSkill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:selectionRequired="true"
+                        app:singleLine="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSkillGeneral"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="通用直播" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSkillAsmr"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="ASMR 耳语" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSkillGame"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="游戏电竞" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSkillAnime"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="动漫日V" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSkillTech"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="科技编程" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipSkillAcademic"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="学术课程" />
+                    </com.google.android.material.chip.ChipGroup>
+                </HorizontalScrollView>
+
+                <TextView
+                    android:id="@+id/tvSkillDesc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+
                 <!-- 本地免费模型区 -->
                 <LinearLayout
                     android:id="@+id/layoutLocalConfig"
@@ -1104,7 +1182,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="LiveSub v5.1.2 · DeepSeek Fix"
+                            android:text="LiveSub v5.1.3 · Translation Skills"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp"
                             android:textStyle="bold" />

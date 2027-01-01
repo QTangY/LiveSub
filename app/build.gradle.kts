@@ -45,8 +45,8 @@ android {
         applicationId = "com.livesub"
         minSdk = 29
         targetSdk = 34
-        versionCode = 12
-        versionName = "5.1.2-deepseek-fix"
+        versionCode = 13
+        versionName = "5.1.3-translation-skill"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

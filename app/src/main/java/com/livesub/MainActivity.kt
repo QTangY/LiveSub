@@ -40,6 +40,7 @@ import com.livesub.util.PreferencesHelper
 import com.livesub.util.RemoteAppConfig
 import com.livesub.util.RemoteConfigManager
 import com.livesub.util.TargetLanguage
+import com.livesub.util.TranslationSkill
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -160,6 +161,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun initViews() {
         selectProviderChip(prefs.selectedProvider)
+        refreshSkillUi()
         refreshProviderFields(prefs.selectedProvider)
 
         binding.switchHybridCloud.isChecked = prefs.localHybridUseCloudTranslate
@@ -257,6 +259,13 @@ class MainActivity : AppCompatActivity() {
         binding.tilBaseUrl.hint = if (en) "Base URL (Custom proxy supported)" else "Base URL (支持中转站)"
         binding.tilModel.hint = if (en) "Model Name" else "模型名称"
         binding.tilPrompt.hint = if (en) "System Prompt" else "翻译提示词 (System Prompt)"
+        binding.tvSkillTitle.text = if (en) "Translation Skill" else "翻译技能"
+        binding.chipSkillGeneral.text = TranslationSkill.GENERAL.label(en)
+        binding.chipSkillAsmr.text = TranslationSkill.ASMR.label(en)
+        binding.chipSkillGame.text = TranslationSkill.GAME.label(en)
+        binding.chipSkillAnime.text = TranslationSkill.ANIME.label(en)
+        binding.chipSkillTech.text = TranslationSkill.TECH.label(en)
+        binding.chipSkillAcademic.text = TranslationSkill.ACADEMIC.label(en)
 
         // 笔记页文案
         binding.tvNotesTitle.text = if (en) "Bilingual Notes" else "双语历史笔记"
@@ -341,10 +350,34 @@ class MainActivity : AppCompatActivity() {
         binding.chipGroupHybridProvider.check(chipId)
     }
 
+    private fun skillChipId(skill: TranslationSkill): Int = when (skill) {
+        TranslationSkill.GENERAL -> R.id.chipSkillGeneral
+        TranslationSkill.ASMR -> R.id.chipSkillAsmr
+        TranslationSkill.GAME -> R.id.chipSkillGame
+        TranslationSkill.ANIME -> R.id.chipSkillAnime
+        TranslationSkill.TECH -> R.id.chipSkillTech
+        TranslationSkill.ACADEMIC -> R.id.chipSkillAcademic
+    }
+
+    private fun refreshSkillUi() {
+        val en = prefs.isEnglishUi
+        val skill = prefs.translationSkill
+        val wasUpdating = isUpdatingProviderUi
+        isUpdatingProviderUi = true
+        binding.chipGroupSkill.check(skillChipId(skill))
+        isUpdatingProviderUi = wasUpdating
+        binding.tvSkillDesc.text = if (en) {
+            "${skill.desc(true)} Applies to cloud / hybrid polish modes."
+        } else {
+            "${skill.desc(false)}（云端 / 混合润色模式生效）"
+        }
+    }
+
     private fun refreshProviderFields(provider: ApiProvider) {
         val en = prefs.isEnglishUi
         isUpdatingProviderUi = true
         binding.tvProviderHint.text = provider.desc(en)
+        refreshSkillUi()
 
         if (provider == ApiProvider.LOCAL_FREE) {
             binding.layoutCloudConfig.visibility = View.GONE
@@ -690,6 +723,24 @@ class MainActivity : AppCompatActivity() {
             refreshHybridUi()
             updateOrbAndEngineStatus()
             updateMiniPreview()
+        }
+
+        binding.chipGroupSkill.setOnCheckedStateChangeListener { _, checkedIds ->
+            val checkedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            if (isUpdatingProviderUi) return@setOnCheckedStateChangeListener
+            val skill = when (checkedId) {
+                R.id.chipSkillAsmr -> TranslationSkill.ASMR
+                R.id.chipSkillGame -> TranslationSkill.GAME
+                R.id.chipSkillAnime -> TranslationSkill.ANIME
+                R.id.chipSkillTech -> TranslationSkill.TECH
+                R.id.chipSkillAcademic -> TranslationSkill.ACADEMIC
+                else -> TranslationSkill.GENERAL
+            }
+            prefs.applyTranslationSkill(skill)
+            isUpdatingProviderUi = true
+            binding.etPrompt.setText(prefs.systemPrompt)
+            isUpdatingProviderUi = false
+            refreshSkillUi()
         }
 
         binding.etApiKey.doAfterTextChanged {
