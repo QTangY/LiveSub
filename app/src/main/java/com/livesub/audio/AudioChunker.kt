@@ -46,10 +46,19 @@ class AudioChunker(
         private const val MIC_VOICE_RMS_THRESHOLD = 250.0
         private const val INTERNAL_VOICE_RMS_THRESHOLD = 14.0
 
+        // 断句参数：按「一句话说完」而不是「说满 5 秒」来切分。
+        // 耳语/ASMR 等场景句中会有较长换气停顿，600ms 就切会把半句话送去翻译。
         private const val MIN_CHUNK_DURATION_MS = 800L
-        private const val SILENCE_SPLIT_DURATION_MS = 600L
-        private const val MIN_SPEECH_DURATION_BEFORE_SILENCE_MS = 1500L
-        private const val MAX_CHUNK_DURATION_MS = 5000L
+        // 常规停顿：至少静音 1.2 秒才认为一句话结束
+        private const val SILENCE_SPLIT_DURATION_MS = 1200L
+        // 长句兜底：一句话已经说了 7 秒以上，停顿 0.8 秒就切，避免字幕等太久
+        private const val SOFT_MAX_CHUNK_DURATION_MS = 7000L
+        private const val QUICK_SILENCE_SPLIT_DURATION_MS = 800L
+        // 硬上限：12 秒，避免超长无停顿语音无限累积
+        private const val MAX_CHUNK_DURATION_MS = 12000L
+        private const val MIN_SPEECH_DURATION_BEFORE_SILENCE_MS = 1000L
+        // 句首预录 400ms，避免轻声/耳语开头被切掉
+        private const val MAX_PREROLL_FRAMES = 4
     }
 
     val chunkChannel = Channel<ByteArray>(
@@ -184,7 +193,7 @@ class AudioChunker(
         val mono16kBuffer = ByteArray(FRAME_BYTES)
         var rawReadBuffer = ByteArray((activeSampleRate * FRAME_MS / 1000) * activeChannels * BYTES_PER_SAMPLE)
         val chunkStream = ByteArrayOutputStream()
-        val preRollFrames = ArrayDeque<ByteArray>(3)
+        val preRollFrames = ArrayDeque<ByteArray>(MAX_PREROLL_FRAMES + 1)
 
         var hasVoiceInCurrentChunk = false
         var currentChunkDurationMs = 0L
@@ -285,7 +294,7 @@ class AudioChunker(
 
             if (!hasVoiceInCurrentChunk) {
                 if (!isVoice) {
-                    if (preRollFrames.size >= 2) {
+                    if (preRollFrames.size >= MAX_PREROLL_FRAMES) {
                         preRollFrames.removeFirst()
                     }
                     preRollFrames.addLast(mono16kBuffer.copyOf(FRAME_BYTES))
@@ -311,8 +320,13 @@ class AudioChunker(
             }
 
             val reachesMaxDuration = currentChunkDurationMs >= MAX_CHUNK_DURATION_MS
+            val requiredSilenceMs = if (currentChunkDurationMs >= SOFT_MAX_CHUNK_DURATION_MS) {
+                QUICK_SILENCE_SPLIT_DURATION_MS
+            } else {
+                SILENCE_SPLIT_DURATION_MS
+            }
             val reachesSilenceSplit = hasVoiceInCurrentChunk &&
-                    consecutiveSilenceMs >= SILENCE_SPLIT_DURATION_MS &&
+                    consecutiveSilenceMs >= requiredSilenceMs &&
                     currentChunkDurationMs >= MIN_SPEECH_DURATION_BEFORE_SILENCE_MS
 
             if (reachesMaxDuration || reachesSilenceSplit) {
