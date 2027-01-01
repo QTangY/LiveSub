@@ -140,6 +140,16 @@ class PreferencesHelper(context: Context) {
         get() = prefs.getBoolean(KEY_CHRISTMAS_SNOW, false)
         set(value) = prefs.edit().putBoolean(KEY_CHRISTMAS_SNOW, value).apply()
 
+    /** 句尾停顿判定阈值（毫秒）：静音超过该时长才认为一句话结束并送去翻译。 */
+    var silenceSplitMs: Int
+        get() = prefs.getInt(KEY_SILENCE_SPLIT_MS, 1200).coerceIn(400, 2500)
+        set(value) = prefs.edit().putInt(KEY_SILENCE_SPLIT_MS, value.coerceIn(400, 2500)).apply()
+
+    /** 单句最长时长（毫秒）：无停顿连续说话时的硬切上限。 */
+    var maxChunkDurationMs: Int
+        get() = prefs.getInt(KEY_MAX_CHUNK_MS, 12000).coerceIn(5000, 20000)
+        set(value) = prefs.edit().putInt(KEY_MAX_CHUNK_MS, value.coerceIn(5000, 20000)).apply()
+
     var overlayWidthDp: Int
         get() = prefs.getInt(KEY_OVERLAY_WIDTH_DP, 320)
         set(value) = prefs.edit().putInt(KEY_OVERLAY_WIDTH_DP, value).apply()
@@ -190,6 +200,8 @@ class PreferencesHelper(context: Context) {
         private const val KEY_APP_LANG = "app_language"
         private const val KEY_TARGET_LANG = "target_language"
         private const val KEY_CHRISTMAS_SNOW = "christmas_snow_enabled"
+        private const val KEY_SILENCE_SPLIT_MS = "silence_split_ms"
+        private const val KEY_MAX_CHUNK_MS = "max_chunk_duration_ms"
 
         const val DEFAULT_PROMPT = "你是实时直播字幕翻译。将输入的口语直接翻译为自然简洁的简体中文。仅输出译文，不要解释、不要加引号、不要重复上下文。"
     }

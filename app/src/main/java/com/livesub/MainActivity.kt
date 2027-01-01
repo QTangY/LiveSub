@@ -198,6 +198,12 @@ class MainActivity : AppCompatActivity() {
         binding.sliderOpacity.value = prefs.opacityPercent.toFloat()
         binding.tvOpacityValue.text = "${prefs.opacityPercent} %"
 
+        binding.sliderSilence.value = prefs.silenceSplitMs.toFloat()
+        binding.tvSilenceValue.text = "${prefs.silenceSplitMs} ms"
+        val maxChunkSec = prefs.maxChunkDurationMs / 1000
+        binding.sliderMaxChunk.value = maxChunkSec.toFloat()
+        binding.tvMaxChunkValue.text = if (prefs.isEnglishUi) "${maxChunkSec}s" else "${maxChunkSec} 秒"
+
         binding.homeSnowView.configure(isDarkBackground = false, count = 32)
         binding.miniSnowView.configure(isDarkBackground = true, count = 14)
         binding.switchChristmasSnow.isChecked = prefs.christmasSnowEnabled
@@ -251,6 +257,17 @@ class MainActivity : AppCompatActivity() {
         binding.tvPreviewCurr.text = if (en) "Welcome to the live stream, can you hear me?" else "欢迎来到直播间，大家听得清吗？"
         binding.tvFontSizeLabel.text = if (en) "Font Size" else "字幕字号"
         binding.tvOpacityLabel.text = if (en) "Background Opacity" else "背景不透明度"
+        binding.tvChunkTitle.text = if (en) "Sentence Timing" else "断句节奏"
+        binding.tvSilenceLabel.text = if (en) "End-of-sentence pause" else "句尾停顿判定"
+        binding.tvMaxChunkLabel.text = if (en) "Max sentence length" else "单句最长时长"
+        binding.tvChunkHint.text = if (en) {
+            "Translation starts only after a pause longer than the end-of-sentence threshold. For whispered/ASMR speech try 1500–2000 ms; smaller values show subtitles sooner but may cut sentences in half."
+        } else {
+            "停顿超过「句尾停顿判定」才认为一句话说完并开始翻译；耳语/ASMR 可调到 1500–2000ms，调小则出字幕更快但更容易截断半句。"
+        }
+        binding.tvSilenceValue.text = "${prefs.silenceSplitMs} ms"
+        val maxChunkSecLabel = prefs.maxChunkDurationMs / 1000
+        binding.tvMaxChunkValue.text = if (en) "${maxChunkSecLabel}s" else "${maxChunkSecLabel} 秒"
         binding.tvOpenSourceNote.text = if (en) {
             "100% Open Source · Keys & Notes Stored Locally"
         } else {
@@ -864,6 +881,18 @@ class MainActivity : AppCompatActivity() {
             prefs.opacityPercent = opacity
             binding.tvOpacityValue.text = "$opacity %"
             updateMiniPreview()
+        }
+
+        binding.sliderSilence.addOnChangeListener { _, value, _ ->
+            val ms = value.toInt()
+            prefs.silenceSplitMs = ms
+            binding.tvSilenceValue.text = "$ms ms"
+        }
+
+        binding.sliderMaxChunk.addOnChangeListener { _, value, _ ->
+            val sec = value.toInt()
+            prefs.maxChunkDurationMs = sec * 1000
+            binding.tvMaxChunkValue.text = if (prefs.isEnglishUi) "${sec}s" else "${sec} 秒"
         }
 
         // 主页核心大圆钮点击

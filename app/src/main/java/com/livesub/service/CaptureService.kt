@@ -252,6 +252,8 @@ class CaptureService : Service() {
                 mediaProjection = mediaProjection,
                 useMicInitially = useMic,
                 nativeOutputSampleRate = nativeRate,
+                silenceSplitDurationMs = prefs.silenceSplitMs.toLong(),
+                maxChunkDurationMs = prefs.maxChunkDurationMs.toLong(),
                 onInternalSilenceHint = { isZeroSignal ->
                     if (isZeroSignal) {
                         overlayManager?.updateStatus(

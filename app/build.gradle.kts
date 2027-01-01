@@ -88,8 +88,8 @@ android {
         applicationId = "com.livesub"
         minSdk = 29
         targetSdk = 34
-        versionCode = 15
-        versionName = "5.2.0-translation-skill.1"
+        versionCode = 16
+        versionName = "5.2.0-translation-skill.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
