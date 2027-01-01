@@ -14,8 +14,8 @@ struct MacUpdateInfo {
 final class MacUpdateManager: ObservableObject {
     static let shared = MacUpdateManager()
 
-    static let currentVersionCode = 11
-    static let currentVersionName = "5.1.1"
+    static let currentVersionCode = 12
+    static let currentVersionName = "5.2.0"
 
     @Published var availableUpdate: MacUpdateInfo? = nil
     @Published var isChecking = false
@@ -59,6 +59,29 @@ final class MacUpdateManager: ObservableObject {
                     }
                 }
             }
+        }
+    }
+
+    func presentUpdateDialog() {
+        guard let info = availableUpdate else {
+            openUpdateDownload()
+            return
+        }
+        let en = AppSettings.shared.isEnglishUi
+        let note = en ? (info.noteEn.isEmpty ? info.noteZh : info.noteEn) : info.noteZh
+        let alert = NSAlert()
+        alert.alertStyle = .informational
+        alert.messageText = en
+            ? "What's New in LiveSub v\(info.latestVersionName)"
+            : "发现新版本 LiveSub v\(info.latestVersionName)"
+        alert.informativeText = note.isEmpty
+            ? (en ? "A newer version of LiveSub for Mac is available." : "LiveSub for Mac 新版本已发布，点击下方按钮立即下载安装。")
+            : note
+        alert.addButton(withTitle: en ? "Download Update" : "立即下载更新")
+        alert.addButton(withTitle: en ? "Later" : "稍后")
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertFirstButtonReturn {
+            openUpdateDownload()
         }
     }
 
